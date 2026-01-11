@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - ChronoStore Admin</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .admin-layout {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: var(--primary);
+      color: var(--accent);
+      padding: var(--spacing-lg);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sidebar-logo {
+      color: var(--secondary);
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: var(--spacing-xl);
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .sidebar-item {
+      margin-bottom: var(--spacing-md);
+    }
+
+    .sidebar-link {
+      display: block;
+      padding: var(--spacing-md);
+      color: var(--accent);
+      border-radius: var(--radius-md);
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+
+    .sidebar-link:hover,
+    .sidebar-link.active {
+      background: var(--primary-light);
+      color: var(--secondary);
+    }
+
+    .sidebar-footer {
+      margin-top: var(--spacing-xl);
+      padding-top: var(--spacing-lg);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .logout-btn {
+      width: 100%;
+      background: var(--danger);
+      color: white;
+      border: none;
+      padding: var(--spacing-md);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.3s ease;
+    }
+
+    .logout-btn:hover {
+      background: #c0392b;
+    }
+
+    .main-content {
+      padding: var(--spacing-lg);
+      overflow-y: auto;
+    }
+
+    .settings-container {
+      max-width: 800px;
+    }
+
+    .settings-section {
+      background: white;
+      padding: var(--spacing-xl);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .section-title {
+      font-size: 1.3rem;
+      margin-bottom: var(--spacing-lg);
+      padding-bottom: var(--spacing-md);
+      border-bottom: 2px solid var(--secondary);
+    }
+
+    .form-actions {
+      display: flex;
+      gap: var(--spacing-md);
+      justify-content: flex-end;
+      margin-top: var(--spacing-lg);
+    }
+
+    @media (max-width: 768px) {
+      .admin-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        height: auto;
+        padding: var(--spacing-md);
+      }
+
+      .sidebar-menu {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--spacing-md);
+      }
+
+      .main-content {
+        padding: var(--spacing-md);
+      }
+
+      .settings-section {
+        padding: var(--spacing-lg);
+      }
+
+      .form-actions {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body onload="initSettings()">
+  <div class="admin-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        ⌚ ChronoStore
+      </div>
+      
+      <ul class="sidebar-menu">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">Dashboard</a>
+        </li>
+        <li class="sidebar-item">
+          <a href="products.html" class="sidebar-link">Products</a>
+        </li>
+        <li class="sidebar-item">
+          <a href="settings.html" class="sidebar-link active">Settings</a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <h1>Settings</h1>
+
+      <div id="notification"></div>
+
+      <div class="settings-container">
+        <!-- WhatsApp Settings -->
+        <div class="settings-section">
+          <h2 class="section-title">WhatsApp Configuration</h2>
+          
+          <form id="settingsForm">
+            <div class="form-group">
+              <label for="whatsappNumber">WhatsApp Business Number *</label>
+              <input type="text" id="whatsappNumber" name="whatsappNumber" required placeholder="+1234567890">
+              <p style="font-size: 0.9rem; color: var(--text-light); margin-top: var(--spacing-xs);">
+                Include country code (e.g., +1 for USA)
+              </p>
+            </div>
+
+            <div class="form-group">
+              <label for="messageTemplate">Order Message Template *</label>
+              <textarea id="messageTemplate" name="messageTemplate" required></textarea>
+              <p style="font-size: 0.9rem; color: var(--text-light); margin-top: var(--spacing-xs);">
+                Use these variables: {product_name}, {quantity}, {price}, {order_id}
+              </p>
+            </div>
+
+            <div class="form-group">
+              <h4>Template Example:</h4>
+              <div style="background: #f5f5f5; padding: var(--spacing-md); border-radius: var(--radius-md); font-family: monospace; font-size: 0.9rem;">
+                <p style="margin: 0; color: var(--text);">
+                  Hi, I want to order {product_name} (Qty: {quantity}). Price: ${price}. Order ID: {order_id}
+                </p>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Save Settings</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script>
+    requireAuth();
+
+    async function initSettings() {
+      try {
+        const settings = await api.getSettings();
+        document.getElementById('whatsappNumber').value = settings.whatsappNumber || '';
+        document.getElementById('messageTemplate').value = settings.messageTemplate || '';
+      } catch (error) {
+        showNotification('Failed to load settings', 'danger');
+      }
+
+      document.getElementById('settingsForm').addEventListener('submit', handleSettingsSubmit);
+    }
+
+    async function handleSettingsSubmit(e) {
+      e.preventDefault();
+
+      const data = {
+        whatsappNumber: document.getElementById('whatsappNumber').value,
+        messageTemplate: document.getElementById('messageTemplate').value
+      };
+
+      const errors = validateRequired([
+        { name: 'WhatsApp Number', value: data.whatsappNumber },
+        { name: 'Message Template', value: data.messageTemplate }
+      ]);
+
+      if (errors.length > 0) {
+        showNotification(errors.join(', '), 'danger');
+        return;
+      }
+
+      try {
+        await api.updateSettings(data);
+        showNotification('Settings updated successfully', 'success');
+      } catch (error) {
+        showNotification('Failed to update settings', 'danger');
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      window.location.href = 'login.html';
+    }
+  </script>
+</body>
+</html>

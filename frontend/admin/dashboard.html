@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - ChronoStore Admin</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .admin-layout {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: var(--primary);
+      color: var(--accent);
+      padding: var(--spacing-lg);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sidebar-logo {
+      color: var(--secondary);
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: var(--spacing-xl);
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .sidebar-item {
+      margin-bottom: var(--spacing-md);
+    }
+
+    .sidebar-link {
+      display: block;
+      padding: var(--spacing-md);
+      color: var(--accent);
+      border-radius: var(--radius-md);
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+
+    .sidebar-link:hover,
+    .sidebar-link.active {
+      background: var(--primary-light);
+      color: var(--secondary);
+    }
+
+    .sidebar-footer {
+      margin-top: var(--spacing-xl);
+      padding-top: var(--spacing-lg);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .logout-btn {
+      width: 100%;
+      background: var(--danger);
+      color: white;
+      border: none;
+      padding: var(--spacing-md);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.3s ease;
+    }
+
+    .logout-btn:hover {
+      background: #c0392b;
+    }
+
+    .main-content {
+      padding: var(--spacing-lg);
+      overflow-y: auto;
+    }
+
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--spacing-lg);
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .stat-card {
+      background: white;
+      padding: var(--spacing-lg);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-label {
+      color: var(--text-light);
+      font-size: 0.9rem;
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--secondary);
+    }
+
+    @media (max-width: 768px) {
+      .admin-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        height: auto;
+        padding: var(--spacing-md);
+      }
+
+      .sidebar-menu {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--spacing-md);
+      }
+
+      .sidebar-item {
+        margin: 0;
+      }
+
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body onload="initDashboard()">
+  <div class="admin-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        ⌚ ChronoStore
+      </div>
+      
+      <ul class="sidebar-menu">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link active">Dashboard</a>
+        </li>
+        <li class="sidebar-item">
+          <a href="products.html" class="sidebar-link">Products</a>
+        </li>
+        <li class="sidebar-item">
+          <a href="settings.html" class="sidebar-link">Settings</a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="dashboard-header">
+        <h1>Dashboard</h1>
+      </div>
+
+      <div id="notification"></div>
+
+      <div class="dashboard-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Products</div>
+          <div class="stat-value" id="totalProducts">-</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active Products</div>
+          <div class="stat-value" id="activeProducts">-</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Low Stock</div>
+          <div class="stat-value" id="lowStock">-</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Recent Products</h2>
+        <div id="recentProducts" style="margin-top: var(--spacing-lg);">
+          <p>Loading...</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script>
+    requireAuth();
+
+    async function initDashboard() {
+      try {
+        const products = await api.getProducts();
+
+        const activeCount = products.filter(p => p.active).length;
+        const lowStockCount = products.filter(p => p.stock < 10).length;
+
+        document.getElementById('totalProducts').textContent = products.length;
+        document.getElementById('activeProducts').textContent = activeCount;
+        document.getElementById('lowStock').textContent = lowStockCount;
+
+        // Display recent products
+        const recentHTML = products.slice(0, 5).map(p => `
+          <div style="padding: var(--spacing-md); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <h4>${p.name}</h4>
+              <p style="margin: 0; color: var(--text-light); font-size: 0.9rem;">Stock: ${p.stock} | Price: ${formatCurrency(p.price)}</p>
+            </div>
+            <a href="products.html" class="btn btn-sm btn-secondary">Manage</a>
+          </div>
+        `).join('');
+
+        document.getElementById('recentProducts').innerHTML = recentHTML || '<p>No products yet.</p>';
+      } catch (error) {
+        showNotification('Failed to load dashboard', 'danger');
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      window.location.href = 'login.html';
+    }
+  </script>
+</body>
+</html>

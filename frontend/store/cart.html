@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping Cart - ChronoStore</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .cart-container {
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: var(--spacing-lg);
+      margin: var(--spacing-xl) 0;
+    }
+
+    .cart-items {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-lg);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .cart-item {
+      display: grid;
+      grid-template-columns: 100px 1fr auto;
+      gap: var(--spacing-lg);
+      padding: var(--spacing-lg);
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .cart-item:last-child {
+      border-bottom: none;
+    }
+
+    .item-image {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: var(--radius-md);
+    }
+
+    .item-details h3 {
+      margin: 0 0 var(--spacing-xs) 0;
+      font-size: 1.1rem;
+    }
+
+    .item-details p {
+      margin: 0 0 var(--spacing-sm) 0;
+      color: var(--text-light);
+      font-size: 0.9rem;
+    }
+
+    .item-price {
+      font-weight: 700;
+      color: var(--secondary);
+      font-size: 1.1rem;
+    }
+
+    .item-controls {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-sm);
+      align-items: flex-end;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-xs);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .qty-btn {
+      background: none;
+      border: none;
+      padding: var(--spacing-xs) var(--spacing-sm);
+      cursor: pointer;
+      color: var(--text-light);
+      font-weight: bold;
+      transition: color 0.3s ease;
+    }
+
+    .qty-btn:hover {
+      color: var(--primary);
+    }
+
+    .qty-display {
+      padding: 0 var(--spacing-sm);
+      min-width: 30px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .remove-btn {
+      background: none;
+      border: none;
+      color: var(--danger);
+      cursor: pointer;
+      font-size: 0.9rem;
+      text-decoration: underline;
+    }
+
+    .remove-btn:hover {
+      color: #c0392b;
+    }
+
+    .cart-summary {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-lg);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      height: fit-content;
+      position: sticky;
+      top: 100px;
+    }
+
+    .summary-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: var(--spacing-sm) 0;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-light);
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      padding: var(--spacing-md) 0;
+      border-bottom: none;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .summary-total .price {
+      color: var(--secondary);
+    }
+
+    .checkout-btn {
+      width: 100%;
+      margin-top: var(--spacing-lg);
+    }
+
+    .empty-cart {
+      text-align: center;
+      padding: var(--spacing-xl);
+      color: var(--text-light);
+    }
+
+    .empty-cart-icon {
+      font-size: 4rem;
+      margin-bottom: var(--spacing-md);
+    }
+
+    @media (max-width: 768px) {
+      .cart-container {
+        grid-template-columns: 1fr;
+      }
+
+      .cart-summary {
+        position: static;
+      }
+
+      .cart-item {
+        grid-template-columns: 80px 1fr;
+        gap: var(--spacing-md);
+      }
+
+      .item-image {
+        width: 80px;
+        height: 80px;
+      }
+
+      .item-controls {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body onload="initCart()">
+  <!-- Header -->
+  <header>
+    <div class="logo">⌚ ChronoStore</div>
+    <nav class="nav">
+      <li><a href="/">Home</a></li>
+      <li><a href="products.html?category=men">Men's Watches</a></li>
+      <li><a href="products.html?category=women">Women's Watches</a></li>
+    </nav>
+    <div class="nav-icons">
+      <button class="icon-btn" onclick="window.location.href='cart.html'">
+        🛒
+        <span class="badge" style="display: none;">0</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="container">
+    <h1 style="margin-top: var(--spacing-lg);">Shopping Cart</h1>
+
+    <div id="notification"></div>
+
+    <div id="cartContainer" class="cart-container">
+      <!-- Cart will be populated here -->
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer style="background: var(--primary); color: white; padding: var(--spacing-xl) var(--spacing-lg); text-align: center; margin-top: var(--spacing-xxl);">
+    <div class="container">
+      <p style="margin: 0; color: var(--text-light);">© 2024 ChronoStore. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script>
+    function initCart() {
+      displayCart();
+      updateCartBadge();
+    }
+
+    function displayCart() {
+      const cart = CartManager.getCart();
+      const container = document.getElementById('cartContainer');
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="cart-items" style="grid-column: 1/-1;">
+            <div class="empty-cart">
+              <div class="empty-cart-icon">🛒</div>
+              <h2>Your cart is empty</h2>
+              <p>Start shopping to add items to your cart</p>
+              <a href="products.html" class="btn btn-primary" style="margin-top: var(--spacing-lg);">Continue Shopping</a>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const cartItemsHTML = cart.map((item, index) => `
+        <div class="cart-item">
+          <img src="${item.image}" alt="${item.name}" class="item-image" onerror="this.src='/assets/placeholder.jpg'">
+          <div class="item-details">
+            <h3>${item.name}</h3>
+            <p>${item.price} per unit</p>
+            <p class="item-price">${formatCurrency(item.price * item.quantity)}</p>
+          </div>
+          <div class="item-controls">
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="updateQuantity('${item.id}', ${item.quantity - 1})">−</button>
+              <div class="qty-display">${item.quantity}</div>
+              <button class="qty-btn" onclick="updateQuantity('${item.id}', ${item.quantity + 1})">+</button>
+            </div>
+            <button class="remove-btn" onclick="removeFromCart('${item.id}')">Remove</button>
+          </div>
+        </div>
+      `).join('');
+
+      const total = CartManager.getTotal();
+      const itemCount = CartManager.getItemCount();
+
+      const summaryHTML = `
+        <div class="summary-row">
+          <span>Subtotal (${itemCount} items)</span>
+          <span>${formatCurrency(total)}</span>
+        </div>
+        <div class="summary-row">
+          <span>Shipping</span>
+          <span>Free</span>
+        </div>
+        <div class="summary-total">
+          <span>Total:</span>
+          <span class="price">${formatCurrency(total)}</span>
+        </div>
+      `;
+
+      container.innerHTML = `
+        <div class="cart-items">
+          <h2>Order Items</h2>
+          ${cartItemsHTML}
+        </div>
+
+        <div class="cart-summary">
+          <div class="summary-title">Order Summary</div>
+          ${summaryHTML}
+          <button class="btn btn-primary btn-lg checkout-btn" onclick="proceedToCheckout()">Proceed to Checkout</button>
+          <a href="products.html" class="btn btn-secondary btn-lg" style="display: block; text-align: center; margin-top: var(--spacing-md);">Continue Shopping</a>
+        </div>
+      `;
+    }
+
+    function updateQuantity(productId, newQuantity) {
+      if (newQuantity < 1) {
+        removeFromCart(productId);
+        return;
+      }
+
+      CartManager.updateQuantity(productId, newQuantity);
+      updateCartBadge();
+      displayCart();
+    }
+
+    function removeFromCart(productId) {
+      CartManager.removeItem(productId);
+      updateCartBadge();
+      displayCart();
+      showNotification('Item removed from cart', 'info');
+    }
+
+    function proceedToCheckout() {
+      const cart = CartManager.getCart();
+      if (cart.length === 0) {
+        showNotification('Your cart is empty', 'danger');
+        return;
+      }
+
+      window.location.href = 'whatsapp-redirect.html';
+    }
+  </script>
+</body>
+</html>

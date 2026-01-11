@@ -1,0 +1,11 @@
+{
+  "products": [],
+  "settings": {
+    "whatsappNumber": "+1234567890",
+    "messageTemplate": "Hi, I want to order {product_name} (Qty: {quantity}). Price: ${price}. Order ID: {order_id}"
+  },
+  "admin": {
+    "email": "admin@chronostore.com",
+    "password": "admin123"
+  }
+}

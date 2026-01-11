@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChronoStore - Luxury Watches</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .hero {
+      background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+      color: white;
+      padding: var(--spacing-xxl) var(--spacing-lg);
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      margin-bottom: var(--spacing-md);
+      color: var(--secondary);
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      max-width: 600px;
+      margin: 0 auto var(--spacing-xl);
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: var(--spacing-md);
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .featured-section {
+      padding: var(--spacing-xxl) var(--spacing-lg);
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .section-header h2 {
+      font-size: 2.5rem;
+      margin-bottom: var(--spacing-md);
+    }
+
+    .categories {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: var(--spacing-lg);
+      margin: var(--spacing-xl) 0;
+    }
+
+    .category-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .category-card:hover {
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+      transform: translateY(-4px);
+    }
+
+    .category-image {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      background: #f0f0f0;
+    }
+
+    .category-content {
+      padding: var(--spacing-lg);
+      text-align: center;
+    }
+
+    .category-content h3 {
+      margin: 0 0 var(--spacing-sm) 0;
+    }
+
+    @media (max-width: 768px) {
+      .hero h1 {
+        font-size: 2rem;
+      }
+
+      .hero-buttons {
+        flex-direction: column;
+      }
+
+      .hero-buttons .btn {
+        width: 100%;
+      }
+
+      .categories {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body onload="initHome()">
+  <!-- Header -->
+  <header>
+    <div class="logo">⌚ ChronoStore</div>
+    <nav class="nav">
+      <li><a href="/">Home</a></li>
+      <li><a href="store/products.html?category=men">Men's Watches</a></li>
+      <li><a href="store/products.html?category=women">Women's Watches</a></li>
+    </nav>
+    <div class="nav-icons">
+      <button class="icon-btn" onclick="window.location.href='store/cart.html'">
+        🛒
+        <span class="badge" style="display: none;">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <h1>Precision Engineered Timepieces</h1>
+      <p>Discover luxury watches that define elegance, durability, and timeless style. Perfect for the modern gentleman and woman.</p>
+      <div class="hero-buttons">
+        <a href="store/products.html" class="btn btn-primary btn-lg">Shop Now</a>
+        <a href="#featured" class="btn btn-secondary btn-lg">Explore Collection</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Category Section -->
+  <section class="featured-section" id="featured">
+    <div class="container">
+      <div class="section-header">
+        <h2>Browse by Category</h2>
+        <p>Select from our curated collections</p>
+      </div>
+
+      <div class="categories">
+        <div class="category-card" onclick="window.location.href='store/products.html?category=men'">
+          <div class="category-image" style="background: linear-gradient(135deg, #1a1a1a, #2d2d2d); display: flex; align-items: center; justify-content: center; font-size: 3rem;">👔</div>
+          <div class="category-content">
+            <h3>Men's Watches</h3>
+            <p>Sophisticated designs for modern gentlemen</p>
+          </div>
+        </div>
+
+        <div class="category-card" onclick="window.location.href='store/products.html?category=women'">
+          <div class="category-image" style="background: linear-gradient(135deg, #2d2d2d, #1a1a1a); display: flex; align-items: center; justify-content: center; font-size: 3rem;">👗</div>
+          <div class="category-content">
+            <h3>Women's Watches</h3>
+            <p>Elegant timepieces for the modern woman</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer style="background: var(--primary); color: white; padding: var(--spacing-xl) var(--spacing-lg); text-align: center; margin-top: var(--spacing-xxl);">
+    <div class="container">
+      <p style="margin: 0; color: var(--text-light);">© 2024 ChronoStore. All rights reserved. | <a href="#" style="color: white;">Privacy Policy</a> | <a href="#" style="color: white;">Terms of Service</a></p>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/utils.js"></script>
+  <script>
+    function initHome() {
+      updateCartBadge();
+    }
+  </script>
+</body>
+</html>

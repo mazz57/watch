@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products - ChronoStore Admin</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .admin-layout {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: var(--primary);
+      color: var(--accent);
+      padding: var(--spacing-lg);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sidebar-logo {
+      color: var(--secondary);
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: var(--spacing-xl);
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .sidebar-item {
+      margin-bottom: var(--spacing-md);
+    }
+
+    .sidebar-link {
+      display: block;
+      padding: var(--spacing-md);
+      color: var(--accent);
+      border-radius: var(--radius-md);
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+
+    .sidebar-link:hover,
+    .sidebar-link.active {
+      background: var(--primary-light);
+      color: var(--secondary);
+    }
+
+    .sidebar-footer {
+      margin-top: var(--spacing-xl);
+      padding-top: var(--spacing-lg);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .logout-btn {
+      width: 100%;
+      background: var(--danger);
+      color: white;
+      border: none;
+      padding: var(--spacing-md);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.3s ease;
+    }
+
+    .logout-btn:hover {
+      background: #c0392b;
+    }
+
+    .main-content {
+      padding: var(--spacing-lg);
+      overflow-y: auto;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .products-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .products-table th {
+      background: var(--primary);
+      color: white;
+      padding: var(--spacing-md);
+      text-align: left;
+      font-weight: 600;
+    }
+
+    .products-table td {
+      padding: var(--spacing-md);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .products-table tr:hover {
+      background: #f9f9f9;
+    }
+
+    .product-name {
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: var(--spacing-sm);
+    }
+
+    .action-btn {
+      padding: var(--spacing-xs) var(--spacing-sm);
+      font-size: 0.85rem;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .edit-btn {
+      background: var(--secondary);
+      color: var(--primary);
+    }
+
+    .edit-btn:hover {
+      background: #e6c547;
+    }
+
+    .delete-btn {
+      background: var(--danger);
+      color: white;
+    }
+
+    .delete-btn:hover {
+      background: #c0392b;
+    }
+
+    .status-badge {
+      padding: var(--spacing-xs) var(--spacing-sm);
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .status-active {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .status-inactive {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    @media (max-width: 768px) {
+      .admin-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        height: auto;
+        padding: var(--spacing-md);
+      }
+
+      .sidebar-menu {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--spacing-md);
+      }
+
+      .products-table {
+        font-size: 0.9rem;
+      }
+
+      .products-table th,
+      .products-table td {
+        padding: var(--spacing-sm);
+      }
+
+      .action-buttons {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body onload="initProductsPage()">
+  <div class="admin-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        ⌚ ChronoStore
+      </div>
+      
+      <ul class="sidebar-menu">
+        <li class="sidebar-item">
+          <a href="dashboard.html" class="sidebar-link">Dashboard</a>
+        </li>
+        <li class="sidebar-item">
+          <a href="products.html" class="sidebar-link active">Products</a>
+        </li>
+        <li class="sidebar-item">
+          <a href="settings.html" class="sidebar-link">Settings</a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="page-header">
+        <h1>Products</h1>
+        <button class="btn btn-primary" onclick="goToAddProduct()">+ Add Product</button>
+      </div>
+
+      <div id="notification"></div>
+
+      <div id="productsContainer">
+        <p>Loading products...</p>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script>
+    requireAuth();
+
+    async function initProductsPage() {
+      try {
+        const products = await api.getProducts();
+        displayProducts(products);
+      } catch (error) {
+        showNotification('Failed to load products', 'danger');
+      }
+    }
+
+    function displayProducts(products) {
+      if (products.length === 0) {
+        document.getElementById('productsContainer').innerHTML = '<p>No products yet. <a href="add-edit-product.html">Add your first product</a></p>';
+        return;
+      }
+
+      const tableHTML = `
+        <table class="products-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${products.map(p => `
+              <tr>
+                <td class="product-name">${p.name}</td>
+                <td>${p.category}</td>
+                <td>${formatCurrency(p.price)}</td>
+                <td>${p.stock}</td>
+                <td>
+                  <span class="status-badge ${p.active ? 'status-active' : 'status-inactive'}">
+                    ${p.active ? 'Active' : 'Inactive'}
+                  </span>
+                </td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="action-btn edit-btn" onclick="editProduct('${p.id}')">Edit</button>
+                    <button class="action-btn delete-btn" onclick="deleteProduct('${p.id}', '${p.name}')">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById('productsContainer').innerHTML = tableHTML;
+    }
+
+    function goToAddProduct() {
+      window.location.href = 'add-edit-product.html';
+    }
+
+    function editProduct(id) {
+      window.location.href = `add-edit-product.html?id=${id}`;
+    }
+
+    async function deleteProduct(id, name) {
+      if (confirm(`Are you sure you want to delete "${name}"?`)) {
+        try {
+          await api.deleteProduct(id);
+          showNotification('Product deleted successfully', 'success');
+          initProductsPage();
+        } catch (error) {
+          showNotification('Failed to delete product', 'danger');
+        }
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      window.location.href = 'login.html';
+    }
+  </script>
+</body>
+</html>
